@@ -190,6 +190,7 @@ import { useGLTF } from "@react-three/drei";
 const ASTEROID_COUNT = 40;
 const ASTEROID_DEPTH = 60;
 const ASTEROID_RECYCLE_Z = 35;
+const DUST_COUNT = 4000;
 
 const ROCK_COLORS = [
   "#2a2a2a", // dark charcoal (base)
@@ -243,7 +244,7 @@ function Asteroids({
   // Instanced Meshes
   const meshRef1 = useRef<THREE.InstancedMesh>(null!);
   const meshRef2 = useRef<THREE.InstancedMesh>(null!);
-  
+
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
   const prevScroll = useRef(0);
   const displacements = useRef<THREE.Vector3[]>([]);
@@ -263,15 +264,15 @@ function Asteroids({
       const instanceIndex = type === 0 ? c1++ : c2++;
 
       // Distribute them more widely and deeper
-      const depth = Math.random(); 
+      const depth = Math.random();
       // Increased spread factors to reduce clustering
-      const spreadX = 50 + depth * 80; 
-      const spreadY = 30 + depth * 50; 
+      const spreadX = 50 + depth * 80;
+      const spreadY = 30 + depth * 50;
       // Push start Z back a bit so they don't spawn in face
       const z = -10 - Math.random() * ASTEROID_DEPTH;
-      
+
       const colorHex = ROCK_COLORS[Math.floor(Math.random() * ROCK_COLORS.length)];
-      
+
       d.push({
         basePos: [
           (Math.random() - 0.5) * spreadX * 2,
@@ -302,9 +303,9 @@ function Asteroids({
     if (meshRef1.current && meshRef2.current) {
       data.forEach((info) => {
         if (info.type === 0) {
-           meshRef1.current.setColorAt(info.instanceIndex, info.color);
+          meshRef1.current.setColorAt(info.instanceIndex, info.color);
         } else {
-           meshRef2.current.setColorAt(info.instanceIndex, info.color);
+          meshRef2.current.setColorAt(info.instanceIndex, info.color);
         }
       });
       meshRef1.current.instanceColor!.needsUpdate = true;
@@ -330,9 +331,9 @@ function Asteroids({
     for (let i = 0; i < ASTEROID_COUNT; i++) {
       const info = data[i];
       const disp = displacements.current[i];
-      
+
       const time = state.clock.elapsedTime;
-      
+
       // Move Z
       currentZ.current[i] += (0.05 + scrollSpeed * info.driftSpeed) * delta;
 
@@ -377,9 +378,9 @@ function Asteroids({
       // Update Dummy Object
       dummy.position.copy(_worldPos);
       dummy.rotation.set(
-          info.rotAxis.x * time * info.rotSpeed,
-          info.rotAxis.y * time * info.rotSpeed,
-          info.rotAxis.z * time * info.rotSpeed
+        info.rotAxis.x * time * info.rotSpeed,
+        info.rotAxis.y * time * info.rotSpeed,
+        info.rotAxis.z * time * info.rotSpeed
       );
       dummy.scale.setScalar(info.scale);
       dummy.updateMatrix();
@@ -399,10 +400,10 @@ function Asteroids({
   if (!mesh1 || !mesh2) return null;
 
   const rockMaterial = new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      roughness: 0.6, // More specular to show surface detail
-      metalness: 0.1,
-      flatShading: false, // Ensure smooth falloff if geometry allows
+    color: "#ffffff",
+    roughness: 0.6, // More specular to show surface detail
+    metalness: 0.1,
+    flatShading: false, // Ensure smooth falloff if geometry allows
   });
 
   return (
@@ -423,10 +424,12 @@ function Asteroids({
 useGLTF.preload("/models/asteroid_1.glb");
 useGLTF.preload("/models/asteroid_2.glb");
 
+
+
 /* ================================================================
    DUST / MICRO PARTICLES — drift toward viewer with scroll
    ================================================================ */
-const DUST_COUNT = 4000;
+
 
 function DustParticles({
   scrollRef,
@@ -537,7 +540,7 @@ function Scene({
 
       {/* Strong Rim light for silhouette definition */}
       <spotLight position={[-40, 20, -20]} angle={0.6} penumbra={0.5} intensity={5.0} color="#dae6f5" distance={100} />
-      
+
       {/* Secondary Rim/Fill */}
       <pointLight position={[-20, -30, -20]} intensity={2.0} color="#cfd8e3" />
 
