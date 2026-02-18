@@ -1,0 +1,402 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+
+
+:root {
+  --background: #030308;
+  --foreground: #ffffff;
+  --accent: #ffffff;
+  --muted: rgba(255, 255, 255, 0.4);
+  --perspective: 1200px;
+  --section-gap: 3000;
+}
+
+/* Core setup */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: none !important;
+}
+
+*,
+*::before,
+*::after {
+  cursor: none !important;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  cursor: text !important;
+}
+
+button,
+a,
+label,
+[role="button"] {
+  cursor: pointer !important;
+}
+
+/* Hide scrollbar everywhere */
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0;
+  background: transparent;
+}
+
+html,
+*,
+*::before,
+*::after {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Selection */
+::selection {
+  background: rgba(255, 255, 255, 0.9);
+  color: #000;
+}
+
+/* ========== Z-DEPTH SCROLL SYSTEM ========== */
+.space-viewport {
+  position: fixed;
+  inset: 0;
+  perspective: var(--perspective);
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.space-section {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  padding: 80px 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.space-section::-webkit-scrollbar {
+  display: none;
+}
+
+/* ========== CUSTOM CURSOR ========== */
+.cursor-dot {
+  position: fixed;
+  top: -20px;
+  left: -20px;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 100000;
+  transition: width 0.2s, height 0.2s, margin 0.2s;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+.cursor-dot.hovering {
+  width: 40px;
+  height: 40px;
+  margin-left: -16px;
+  margin-top: -16px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.cursor-ring {
+  position: fixed;
+  top: -50px;
+  left: -50px;
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 100001;
+  transition: width 0.3s, height 0.3s, border-color 0.3s, margin 0.3s;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+}
+
+.cursor-ring.hovering {
+  width: 60px;
+  height: 60px;
+  margin-left: -10px;
+  margin-top: -10px;
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+}
+
+/* ========== NOISE OVERLAY ========== */
+
+/* Modal Open State - Restore default cursor */
+body.modal-open,
+body.modal-open * {
+  cursor: auto !important;
+}
+
+body.modal-open .cursor-dot,
+body.modal-open .cursor-ring {
+  display: none !important;
+}
+@keyframes noise {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  10% {
+    transform: translate3d(-5%, -5%, 0);
+  }
+
+  20% {
+    transform: translate3d(-10%, 5%, 0);
+  }
+
+  30% {
+    transform: translate3d(5%, -10%, 0);
+  }
+
+  40% {
+    transform: translate3d(-5%, 15%, 0);
+  }
+
+  50% {
+    transform: translate3d(-10%, 5%, 0);
+  }
+
+  60% {
+    transform: translate3d(15%, 0, 0);
+  }
+
+  70% {
+    transform: translate3d(0, 10%, 0);
+  }
+
+  80% {
+    transform: translate3d(-15%, 0, 0);
+  }
+
+  90% {
+    transform: translate3d(10%, 5%, 0);
+  }
+
+  100% {
+    transform: translate3d(5%, 0, 0);
+  }
+}
+
+.noise-layer {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: 50;
+  animation: noise 0.3s steps(3) infinite;
+  mix-blend-mode: overlay;
+}
+
+/* ========== VIGNETTE ========== */
+.vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 0%, transparent 40%, rgba(3, 3, 8, 0.6) 80%, rgba(3, 3, 8, 0.95) 100%);
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* ========== MARQUEE ========== */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 60s linear infinite;
+}
+
+/* ========== SCROLL INDICATOR ========== */
+.scroll-track {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 200px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  z-index: 60;
+}
+
+.scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  background: white;
+  transition: height 0.3s ease-out;
+}
+
+.scroll-indicator-icon {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: top 0.3s ease-out;
+}
+
+/* ========== BUTTON STYLES ========== */
+.fantik-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 100px;
+  color: white;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: none;
+}
+
+.fantik-btn:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+  transform: scale(1.02);
+}
+
+.fantik-btn .arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.fantik-btn:hover .arrow {
+  transform: translateX(4px);
+}
+
+/* ========== SECTION CONTENT STYLES ========== */
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: white;
+}
+
+.section-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.service-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 32px;
+  backdrop-filter: blur(12px);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: none;
+}
+
+.service-card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(-4px);
+}
+
+.project-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: none;
+}
+
+.project-card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: scale(1.02);
+}
+
+/* ========== COPYRIGHT ========== */
+.copyright {
+  position: fixed;
+  bottom: 48px;
+  left: 28px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.3);
+  z-index: 60;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ========== LOADER ========== */
+.loader-counter {
+  font-family: 'Space Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========== UTILITY ========== */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Hide cursor on touch devices */
+@media (pointer: coarse) {
+
+  .cursor-dot,
+  .cursor-ring {
+    display: none !important;
+  }
+
+  html,
+  body {
+    cursor: auto;
+  }
+}
